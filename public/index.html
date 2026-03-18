@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Core | Salud Visual B2B</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="landing-nav">
+        <div class="logo">Digital Core <span>| Salud Visual</span></div>
+        <button class="btn-outline" onclick="openModal('staff')">Acceso Staff</button>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content fade-in">
+            <span style="background: rgba(37, 99, 235, 0.2); color: #60a5fa; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; margin-bottom: 20px; display: inline-block; border: 1px solid rgba(59, 130, 246, 0.5);">Plataforma SaaS B2B</span>
+            <h1>Revolucionamos las Campañas de Salud Visual</h1>
+            <p>Digitalización integral para ópticas corporativas. Cero papel, cero filas eternas y reportes ejecutivos instantáneos para tus clientes empresariales.</p>
+            <div class="hero-btns">
+                <button class="btn-primary" onclick="openModal('staff')">Iniciar Operación en Campo</button>
+                <button class="btn-secondary" onclick="openModal('patient')">Portal del Paciente</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="features-section container-wide">
+        <h2 class="section-title">El Estándar Corporativo en Salud Visual</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🌱</div>
+                <h3>Operación Cero Papel</h3>
+                <p>Digitaliza la captura de datos médicos y firmas de consentimiento, cumpliendo estrictamente con la Ley de Protección de Datos.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏱</div>
+                <h3>Fila Virtual en Tiempo Real</h3>
+                <p>Sincronización instantánea entre la recepción y el consultorio. Reduce los cuellos de botella y el tiempo de espera de los empleados.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Reportes Automatizados</h3>
+                <p>Genera informes ejecutivos en PDF al instante al finalizar la campaña, listos para ser entregados a recursos humanos.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Receta Digital B2C</h3>
+                <p>Tus pacientes acceden a un portal de autoservicio para consultar su graduación, evitando extravíos de documentos físicos.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container" style="margin: 0 auto; padding: 2rem 0;">
+            <div class="logo" style="margin-bottom: 1rem;">Digital Core <span>| Data Systems</span></div>
+            <p>© 2026 Todos los derechos reservados. Arquitectura de software corporativo.</p>
+        </div>
+    </footer>
+
+    <div id="login-modal" class="modal">
+        <div class="modal-content scale-in" style="max-width: 450px;">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div id="staff-form-content" style="display:none; text-align: left;">
+                <h2 style="color: var(--primary); margin-bottom: 5px;">Acceso Operativo</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">Ingresa tus credenciales para iniciar la jornada.</p>
+                <form id="login-form">
+                    <input type="email" id="email" placeholder="Correo electrónico institucional" required style="margin-bottom: 15px;">
+                    <input type="password" id="password" placeholder="Contraseña de acceso" required>
+                    <button type="submit" class="btn-submit">Ingresar al Sistema</button>
+                </form>
+            </div>
+
+            <div id="patient-form-content" style="display:none; text-align: left;">
+                <h2 style="color: var(--accent); margin-bottom: 5px;">Mi Receta Digital</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">Ingresa tus datos para descargar el resultado de tu examen visual.</p>
+                <form id="patient-search-form">
+                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">Teléfono registrado</label>
+                    <input type="tel" id="patient-phone" placeholder="Ej. 4421234567" required style="margin-bottom: 15px; margin-top: 5px;">
+                    
+                    <label style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">Fecha de nacimiento</label>
+                    <input type="date" id="patient-dob" required style="margin-top: 5px;">
+                    
+                    <button type="submit" class="btn-submit secondary" style="margin-top: 2rem;">Buscar mi Receta</button>
+                </form>
+            </div>
+            
+            <p id="error-message" style="color: var(--danger); background: #fef2f2; padding: 10px; border-radius: 8px; font-size: 0.9rem; margin-top: 15px; display: none; text-align: center; border: 1px solid #fecaca;"></p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

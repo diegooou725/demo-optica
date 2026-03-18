@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Receta Digital | Digital Core</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos para los botones del historial (ocultos al imprimir) */
+        .btn-hist { padding: 10px 20px; border-radius: 10px; border: 2px solid var(--accent); font-weight: 700; cursor: pointer; transition: 0.2s; background: transparent; color: var(--accent); font-family: 'Inter', sans-serif; }
+        .btn-hist:hover { background: rgba(37, 99, 235, 0.1); }
+        .btn-hist.active { background: var(--accent); color: white; box-shadow: 0 4px 6px rgba(37,99,235,0.2); }
+    </style>
+</head>
+<body class="bg-alt">
+    
+    <nav class="main-nav no-print">
+        <div class="logo">Digital Core <span>| Salud Visual</span></div>
+        <button onclick="location.href='index.html'" class="btn-logout">Salir</button>
+    </nav>
+
+    <div class="container fade-in" style="margin-top: 1rem;">
+        
+        <div id="history-selector" class="no-print" style="display:none; margin-bottom: 2rem; text-align: center; background: white; padding: 1.5rem; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            <h3 style="margin-top: 0; color: var(--primary);">Tu Historial de Salud Visual</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Selecciona la fecha de tu evaluación para consultar o imprimir el resultado histórico.</p>
+            <div id="history-buttons" style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;"></div>
+        </div>
+
+        <div id="printable-area">
+            <div class="form-container" style="max-width: 750px; padding: 0; overflow: hidden;" id="portal-content">
+                </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;" class="no-print">
+            <button onclick="window.print()" class="btn-submit secondary" style="max-width: 250px;">🖨 Imprimir Receta PDF</button>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Obtenemos el historial completo
+            const history = JSON.parse(sessionStorage.getItem('patientHistory'));
+            if(!history || history.length === 0) { window.location.href = 'index.html'; return; }
+
+            // Mostrar el selector de historial si hay más de 1 receta
+            if(history.length > 1) {
+                document.getElementById('history-selector').style.display = 'block';
+                const container = document.getElementById('history-buttons');
+                
+                history.forEach((p, i) => {
+                    const dateObj = p.fecha_examen ? new Date(p.fecha_examen.seconds * 1000) : new Date();
+                    const yearStr = dateObj.getFullYear();
+                    
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-hist ' + (i === 0 ? 'active' : '');
+                    // El botón dirá "2025 - Nombre de Campaña"
+                    btn.innerText = yearStr + " - " + (p.campaña_nombre || 'General');
+                    
+                    btn.onclick = () => {
+                        // Cambiar estilo de botón activo
+                        document.querySelectorAll('.btn-hist').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        // Renderizar la receta seleccionada
+                        renderRecord(i);
+                    };
+                    container.appendChild(btn);
+                });
+            }
+
+            // Función para dibujar la receta seleccionada
+            function renderRecord(index) {
+                const p = history[index];
+                
+                const antecedentes = p.antecedentes && p.antecedentes.length > 0 ? p.antecedentes.join(", ") : "Ninguno registrado";
+                const ametropias = p.diagnostico_ametropias && p.diagnostico_ametropias.length > 0 ? p.diagnostico_ametropias.join(", ") : "Ninguna detectada";
+                const fechaFin = p.fecha_examen ? new Date(p.fecha_examen.seconds * 1000).toLocaleString() : "Completado";
+
+                let html = `
+                    <div style="padding: 30px;">
+                        <div class="print-header">
+                            <div>
+                                <h2 style="margin:0; color:#0f172a; font-size: 24px;">Digital Core <span style="color:#2563eb; font-weight:400;">| Salud Visual</span></h2>
+                                <p style="margin:0; color:#64748b; font-size: 14px;">Receta Optométrica Oficial</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <h3 style="margin:0; color:#0f172a;">EXPEDIENTE PACIENTE</h3>
+                                <p style="margin:0; font-size:12px;"><strong>Campaña:</strong> ${p.campaña_nombre || 'General'}</p>
+                                <p style="margin:0; font-size:12px;"><strong>Nómina / ID:</strong> ${p.id_empleado}</p>
+                            </div>
+                        </div>
+
+                        <div class="print-box" style="background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border);">
+                            <h3 style="margin-top:0; color:var(--accent); border-bottom:1px solid #cbd5e1; padding-bottom:5px;">Datos Personales y Clínicos</h3>
+                            <div style="display:flex; justify-content: space-between; flex-wrap:wrap; gap:10px;">
+                                <p style="margin:5px 0; min-width:200px;"><strong>Nombre:</strong> ${p.nombre_completo}</p>
+                                <p style="margin:5px 0; min-width:150px;"><strong>Teléfono:</strong> ${p.telefono}</p>
+                                <p style="margin:5px 0; min-width:150px;"><strong>Nacimiento:</strong> ${p.fecha_nacimiento}</p>
+                            </div>
+                            <p style="margin:5px 0; margin-top:10px;"><strong>Antecedentes Médicos:</strong> <span style="color:var(--danger);">${antecedentes}</span></p>
+                        </div>
+
+                        <div class="print-box" style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                            <h3 style="margin-top:0; color:var(--accent); border-bottom:1px solid #cbd5e1; padding-bottom:5px;">Evaluación Optométrica</h3>
+                            <p style="margin:10px 0;"><strong>Diagnóstico Visual:</strong> <span style="color:var(--primary); font-weight:bold;">${ametropias}</span></p>
+                            
+                            <h4 style="margin-bottom: 8px; font-size:14px;">Receta Final Prescrita</h4>
+                            <table class="data-table" style="margin-bottom: 15px; width: 100%;">
+                                <tr><th>Ojo</th><th>Esf</th><th>Cil</th><th>Eje</th><th>Add</th></tr>
+                                <tr><td><strong>Derecho (OD)</strong></td><td>${p.od_esf||'-'}</td><td>${p.od_cil||'-'}</td><td>${p.od_eje||'-'}</td><td>${p.od_adi||'-'}</td></tr>
+                                <tr><td><strong>Izquierdo (OI)</strong></td><td>${p.oi_esf||'-'}</td><td>${p.oi_cil||'-'}</td><td>${p.oi_eje||'-'}</td><td>${p.oi_adi||'-'}</td></tr>
+                            </table>
+
+                            <div style="background:#f1f5f9; padding:10px; border-radius:6px; margin-top:15px;">
+                                <p style="margin:5px 0;"><strong>Lentes Recomendados / Adquiridos:</strong> ${p.modelo_lente || 'Ninguno especificado'}</p>
+                                <p style="margin:5px 0;"><strong>Observaciones del Médico:</strong> ${p.observaciones || 'Sin observaciones'}</p>
+                            </div>
+                            
+                            <div style="margin-top: 30px; text-align: right; font-size: 12px; color: #64748b;">
+                                <p style="margin:0;"><strong>Fecha y Hora de Expedición:</strong> ${fechaFin}</p>
+                                <p style="margin:0;">Firma de Conformidad en Base de Datos Digital Core.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('portal-content').innerHTML = html;
+            }
+
+            // Por defecto, carga la más reciente (índice 0)
+            renderRecord(0);
+        });
+    </script>
+</body>
+</html>

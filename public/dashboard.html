@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Operativo | Digital Core</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-alt">
+    <nav class="main-nav">
+        <div class="logo">Digital Core <span>| Salud Visual</span></div>
+        <div id="active-campaign-tag" style="display: none;"></div>
+        <button onclick="logout()" class="btn-logout">Salir</button>
+    </nav>
+
+    <div id="role-selection" class="container scale-in" style="display:none; text-align: center;">
+        <h1 id="user-welcome">Panel de Control</h1>
+        <div class="role-grid">
+            <div id="btn-reception" class="role-card" onclick="showModule('reception')" style="display:none;">
+                <div class="icon">📝</div>
+                <h3>Recepción</h3>
+                <p>Registro y Firma</p>
+            </div>
+            <div id="btn-optometry" class="role-card" onclick="showModule('optometry')" style="display:none;">
+                <div class="icon">🩺</div>
+                <h3>Consulta</h3>
+                <p>Fila y Examen</p>
+            </div>
+            <div id="btn-admin" class="role-card" onclick="showModule('admin')" style="display:none;">
+                <div class="icon">📊</div>
+                <h3>Admin</h3>
+                <p>Campañas y Reportes</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="module-admin" class="container-wide" style="display:none;">
+        <button onclick="backToRoles()" class="btn-back">← Volver al Menú</button>
+        <div class="form-container" style="max-width: 1000px;">
+            <h2>Control de Campañas</h2>
+            <div id="campaign-status-box" style="padding: 1rem; border-radius: 12px; margin-bottom: 2rem; background: #f8fafc; border: 1px solid var(--border);">Cargando estado...</div>
+            
+            <form id="new-campaign-form" style="display: none; background: white; padding: 20px; border-radius: 12px; border: 1px dashed var(--border);">
+                <h3>Iniciar Nueva Jornada</h3>
+                <div class="form-group">
+                    <input type="text" id="camp-name" placeholder="Empresa / Cliente B2B (ej. Planta Industrial Qro)" required>
+                    <input type="text" id="camp-loc" placeholder="Ubicación" required>
+                </div>
+                <div class="form-group" style="grid-template-columns: 1fr;">
+                    <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Fecha de Inicio</label>
+                    <input type="date" id="camp-start" required>
+                </div>
+                <button type="submit" class="btn-submit">Arrancar Campaña</button>
+            </form>
+
+            <div id="admin-actions" style="display: none; text-align: center; margin: 2rem 0;">
+                <button onclick="closeCampaign()" class="btn-submit" style="background: var(--danger); max-width: 300px; margin: 0 auto;">Finalizar Campaña Actual</button>
+            </div>
+
+            <h3 style="margin-top: 3rem;">Historial de Campañas Generales</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>Empresa / Cliente</th><th>Ubicación</th><th>Fecha</th><th>Estatus</th><th>Acciones</th></tr></thead>
+                    <tbody id="campaigns-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="module-reception" class="container" style="display:none;">
+        <button onclick="backToRoles()" class="btn-back">← Volver</button>
+        <div id="no-campaign-error" class="form-container" style="display:none; text-align: center;">
+            <h2 style="color: var(--danger);">⚠ Operación Bloqueada</h2>
+            <p>No existe una campaña activa. Contacta al administrador para que inicie una.</p>
+        </div>
+        <div id="reception-form-box" class="form-container">
+            <h2>Registro de Paciente</h2>
+            <form id="patient-reg-form">
+                <div class="form-group">
+                    <input type="text" id="reg-name" placeholder="Nombre Completo" required>
+                    <input type="text" id="reg-id" placeholder="ID de Empleado / Nómina" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="reg-phone" placeholder="Teléfono" required>
+                    <input type="date" id="reg-dob" required>
+                </div>
+                
+                <h3>Antecedentes Médicos</h3>
+                <div class="check-grid">
+                    <label><input type="checkbox" name="ant" value="Diabetes"> Diabetes</label>
+                    <label><input type="checkbox" name="ant" value="Hipertensión"> Hipertensión</label>
+                    <label><input type="checkbox" name="ant" value="Glaucoma"> Glaucoma</label>
+                    <label><input type="checkbox" name="ant" value="Cataratas"> Cataratas</label>
+                    <label><input type="checkbox" name="ant" value="Cirugía Ocular"> Cirugía Ocular</label>
+                    <label><input type="checkbox" name="ant" value="Alergias"> Alergias</label>
+                </div>
+                <input type="text" id="ant-otro" placeholder="Otro antecedente (Especifique)...">
+
+                <div class="privacy-box">
+                    <strong>Firma de Consentimiento y Aviso de Privacidad</strong>
+                    <div class="sig-wrapper"><canvas id="signature-pad" class="signature-pad"></canvas></div>
+                    <button type="button" onclick="clearSignature()" class="btn-link-danger">Limpiar y Volver a Firmar</button>
+                </div>
+                <button type="submit" class="btn-submit">Registrar y Enviar a Sala de Espera</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="module-optometry" class="container-wide" style="display:none;">
+        <button onclick="backToRoles()" class="btn-back">← Volver</button>
+        <div class="optometry-grid">
+            <div class="waiting-section form-container" style="padding: 1.5rem;">
+                <h2 style="margin-top: 0;">Sala de Espera</h2>
+                <div id="waiting-list" class="waiting-list"></div>
+            </div>
+            
+            <div id="exam-panel" class="form-container" style="display:none;">
+                <div id="current-patient-info" class="patient-banner"></div>
+                <form id="clinical-exam-form">
+                    <input type="hidden" id="current-patient-id">
+                    
+                    <h3>Diagnóstico Visual</h3>
+                    <div class="check-grid" style="background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid var(--border);">
+                        <label><input type="checkbox" name="ametr" value="Emétrope"> Ojo Sano (Emétrope)</label>
+                        <label><input type="checkbox" name="ametr" value="Miopía"> Miopía</label>
+                        <label><input type="checkbox" name="ametr" value="Astigmatismo"> Astigmatismo</label>
+                        <label><input type="checkbox" name="ametr" value="Hipermetropía"> Hipermetropía</label>
+                        <label><input type="checkbox" name="ametr" value="Presbicia"> Presbicia</label>
+                        <label><input type="checkbox" name="ametr" value="Fatiga Ocular"> Fatiga Ocular</label>
+                    </div>
+
+                    <div class="rx-container">
+                        <h3 style="margin-top: 0;">Graduación Actual (Lentes que trae)</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Si no usa, déjalo en blanco.</p>
+                        <div class="rx-grid">
+                            <div class="rx-header">Ojo</div><div class="rx-header">Esf</div><div class="rx-header">Cil</div><div class="rx-header">Eje</div><div class="rx-header">Add</div>
+                            <div class="rx-label">OD</div><input type="text" id="old-od-esf" placeholder="0.00"><input type="text" id="old-od-cil" placeholder="0.00"><input type="text" id="old-od-eje" placeholder="0"><input type="text" id="old-od-adi" placeholder="0.00">
+                            <div class="rx-label">OI</div><input type="text" id="old-oi-esf" placeholder="0.00"><input type="text" id="old-oi-cil" placeholder="0.00"><input type="text" id="old-oi-eje" placeholder="0"><input type="text" id="old-oi-adi" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="rx-container" style="border-color: var(--accent);">
+                        <h3 style="margin-top: 0; color: var(--accent);">Nueva Graduación (Receta Final)</h3>
+                        <div class="rx-grid">
+                            <div class="rx-header">Ojo</div><div class="rx-header">Esf</div><div class="rx-header">Cil</div><div class="rx-header">Eje</div><div class="rx-header">Add</div>
+                            <div class="rx-label">OD</div><input type="text" id="od-esf" placeholder="0.00" required><input type="text" id="od-cil" placeholder="0.00"><input type="text" id="od-eje" placeholder="0"><input type="text" id="od-adi" placeholder="0.00">
+                            <div class="rx-label">OI</div><input type="text" id="oi-esf" placeholder="0.00" required><input type="text" id="oi-cil" placeholder="0.00"><input type="text" id="oi-eje" placeholder="0"><input type="text" id="oi-adi" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <h3>Resolución y Venta</h3>
+                    <div class="radio-group">
+                        <label style="color: var(--success);"><input type="radio" name="adquirio" value="Si"> Sí adquirió</label>
+                        <label style="color: var(--danger);"><input type="radio" name="adquirio" value="No"> No adquirió (En Riesgo)</label>
+                        <label style="color: var(--text-muted);"><input type="radio" name="adquirio" value="No Necesita"> No necesita lentes</label>
+                    </div>
+                    
+                    <input type="text" id="modelo-lente" placeholder="Especificaciones del lente..." style="margin-bottom: 1rem;">
+                    <textarea id="obs-clinicas" placeholder="Observaciones clínicas..." rows="3"></textarea>
+                    
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button type="submit" class="btn-submit" style="margin-top:0; background: var(--success); flex: 2;">✔ Guardar y Finalizar</button>
+                        <button type="button" onclick="pauseExam()" class="btn-submit warning" style="margin-top:0; flex: 1; color: white;">⏸ Pausar Paciente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-patients-modal" class="modal">
+        <div class="modal-content fade-in">
+            <span class="close-btn" onclick="document.getElementById('admin-patients-modal').style.display='none'">&times;</span>
+            <h2 id="admin-modal-title" style="color: var(--accent);">Expedientes de Campaña</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead><tr><th>Nombre Completo</th><th>ID Empleado</th><th>Estado</th><th>Compra</th></tr></thead>
+                    <tbody id="patients-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="patient-record-modal" class="modal">
+        <div class="modal-content fade-in" style="max-width: 750px; text-align: left;">
+            <span class="close-btn" onclick="document.getElementById('patient-record-modal').style.display='none'">&times;</span>
+            <div id="record-content"></div>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn-submit secondary" onclick="window.print()" style="max-width: 250px;">🖨 Imprimir Expediente</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert-modal" class="modal" style="z-index: 99999;">
+        <div class="modal-content small scale-in">
+            <h3 id="alert-title" style="margin-top: 0; color: var(--primary);">Atención</h3>
+            <p id="alert-message" style="color: var(--text-muted); font-size: 1rem; margin-bottom: 1.5rem;"></p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="alert-cancel" class="btn-back" style="margin: 0; display: none;">Cancelar</button>
+                <button id="alert-confirm" class="btn-submit" style="margin: 0; padding: 10px 20px; width: auto;">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="b2b-report-modal" class="modal" style="background: #cbd5e1;">
+        <div class="no-print" style="position: fixed; top: 0; left: 0; width: 100%; background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; z-index: 100000; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+            <div>
+                <h3 style="color: var(--primary); margin: 0; padding: 0;">Generador de Reportes Corporativos</h3>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">El sistema nativo de impresión organizará las hojas en A4.</p>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button onclick="downloadB2BReport()" id="btn-download-pdf" class="btn-submit" style="margin: 0; background: var(--rep-magenta); padding: 12px 25px; border-radius: 8px;">🖨 Imprimir / Guardar como PDF</button>
+                <button onclick="document.getElementById('b2b-report-modal').style.display='none'" class="btn-back" style="margin: 0; padding: 12px 25px; border-radius: 8px;">Cerrar Vista</button>
+            </div>
+        </div>
+
+        <div id="b2b-printable-area" style="margin-top: 100px;">
+            
+            <div class="report-page report-cover bg-pattern">
+                <div class="shape-circle" style="top: -150px; right: -150px; width: 500px; height: 500px; background: var(--rep-purple);"></div>
+                <div class="shape-circle" style="bottom: -100px; left: -100px; width: 400px; height: 400px; background: var(--rep-cyan);"></div>
+                <div class="shape-square" style="top: 20%; left: -50px; width: 200px; height: 200px; background: var(--rep-yellow);"></div>
+                <div class="shape-quarter" style="bottom: 0; right: 0; width: 300px; height: 300px; background: var(--rep-magenta);"></div>
+                <div class="shape-circle" style="top: 10%; right: 40%; width: 50px; height: 50px; background: var(--rep-yellow);"></div>
+                
+                <div class="content-z cover-box">
+                    <h2 style="color: var(--text-muted); font-size: 1.5rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 20px;">Digital Core <span style="color: var(--accent);">| Salud Visual</span></h2>
+                    <h1 style="color: var(--primary); font-size: 4.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 10px;">INFORME DE<br><span style="color: var(--rep-magenta);">RESULTADOS</span></h1>
+                    <p style="font-size: 1.5rem; color: var(--rep-purple); font-weight: 600; margin-bottom: 50px;">JORNADA DE SALUD VISUAL CORPORATIVA</p>
+                    
+                    <div style="border-top: 2px solid var(--border); padding-top: 30px; display: inline-block; min-width: 60%;">
+                        <p style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px;">Presentado para:</p>
+                        <h3 id="rep-company" style="font-size: 2.5rem; color: var(--primary); margin: 0; text-transform: uppercase;">EMPRESA</h3>
+                        <p style="color: var(--text-muted); margin: 5px 0; font-size: 1.1rem;"><strong>Sede:</strong> <span id="rep-loc"></span></p>
+                        <p style="color: var(--text-muted); margin: 5px 0; font-size: 1.1rem;"><strong>Fecha:</strong> <span id="rep-date"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-page bg-pattern">
+                <div class="report-header-inner">
+                    <div><h3 style="margin:0; color: var(--primary); font-size: 1.2rem;">Digital Core</h3><p style="margin:0; color: var(--text-muted); font-size: 0.9rem;">Salud Visual B2B</p></div>
+                    <div><p style="margin:0; color: var(--rep-purple); font-weight: 600;">Sección 01</p></div>
+                </div>
+                
+                <h1 class="page-title">Objetivos y Metodología</h1>
+                
+                <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr; gap: 30px;">
+                    <div>
+                        <h3 style="color: var(--rep-purple); font-size: 1.4rem;">Objetivo de la Jornada:</h3>
+                        <p style="font-size: 1.15rem; color: #334155; line-height: 1.8;">Conocer y detectar las diferentes ametropías, tales como Miopía, Astigmatismo e Hipermetropía en la plantilla de colaboradores.</p>
+                        <p style="font-size: 1.15rem; color: #334155; line-height: 1.8;">Nuestra meta clínica es proporcionar un lente corrector para cada tipo de vicio refractivo o, en su defecto, canalizar a pacientes con patologías internas al área especializada para prevenir accidentes laborales.</p>
+                    </div>
+                    
+                    <div style="background: #ffffff; border-radius: 16px; padding: 25px; border-left: 6px solid var(--rep-cyan); box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <h3 style="color: var(--rep-cyan); font-size: 1.4rem; margin-top: 0;">Alcance y Ejecución:</h3>
+                        <p style="font-size: 1.15rem; color: #334155; line-height: 1.8; margin-bottom: 10px;">Se realizaron estudios optométricos preventivos directamente en las instalaciones de <strong id="rep-company-2" style="color: var(--primary);">EMPRESA</strong>.</p>
+                        <p style="font-size: 1.15rem; color: #334155; line-height: 1.8; margin-top: 0;">Logramos la participación activa y la evaluación clínica integral de <strong id="rep-total-eval" style="color: var(--rep-magenta); font-size: 1.5rem;">0</strong> colaboradores.</p>
+                    </div>
+
+                    <div>
+                        <h3 style="color: var(--rep-yellow); font-size: 1.4rem;">Diagnóstico Preciso:</h3>
+                        <p style="font-size: 1.15rem; color: #334155; line-height: 1.8;">Los exámenes visuales fueron realizados por nuestra división experta en optometría, ejecutándolo a través de herramientas de alta precisión como retinoscopios, oftalmoscopios y estuches de pruebas especializadas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-page bg-pattern">
+                <div class="report-header-inner">
+                    <div><h3 style="margin:0; color: var(--primary); font-size: 1.2rem;">Digital Core</h3><p style="margin:0; color: var(--text-muted); font-size: 0.9rem;">Salud Visual B2B</p></div>
+                    <div><p style="margin:0; color: var(--rep-magenta); font-weight: 600;">Sección 02</p></div>
+                </div>
+                
+                <h1 class="page-title" style="border-color: var(--rep-magenta);">Glosario Clínico Ilustrado</h1>
+                
+                <div class="glossary-grid" style="margin-top: 30px;">
+                    <div class="glossary-card" style="border-color: var(--rep-yellow);">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="50" rx="60" ry="40" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M 160 50 Q 150 20 140 50 Q 150 80 160 50" fill="#facc15"/><line x1="20" y1="20" x2="120" y2="50" stroke="#facc15" stroke-width="2"/><line x1="20" y1="80" x2="120" y2="50" stroke="#facc15" stroke-width="2"/><circle cx="120" cy="50" r="4" fill="#ef4444"/></svg>
+                        </div>
+                        <h4 style="color: var(--rep-yellow);">01. Miopía</h4>
+                        <p>Imágenes borrosas de lejos. La luz se enfoca por delante de la retina.</p>
+                    </div>
+                    <div class="glossary-card" style="border-color: var(--rep-purple);">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="50" rx="60" ry="40" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M 160 50 Q 150 20 140 50 Q 150 80 160 50" fill="#8b5cf6"/><line x1="20" y1="20" x2="110" y2="40" stroke="#a78bfa" stroke-width="2"/><line x1="20" y1="80" x2="130" y2="60" stroke="#a78bfa" stroke-width="2"/><circle cx="110" cy="40" r="4" fill="#ef4444"/><circle cx="130" cy="60" r="4" fill="#ef4444"/></svg>
+                        </div>
+                        <h4 style="color: var(--rep-purple);">02. Astigmatismo</h4>
+                        <p>La córnea pierde esfericidad, enfocando la luz en varios puntos. Imágenes distorsionadas.</p>
+                    </div>
+                    <div class="glossary-card" style="border-color: var(--success);">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="50" rx="60" ry="40" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M 160 50 Q 150 20 140 50 Q 150 80 160 50" fill="#10b981"/><line x1="20" y1="20" x2="180" y2="50" stroke="#34d399" stroke-width="2"/><line x1="20" y1="80" x2="180" y2="50" stroke="#34d399" stroke-width="2"/><circle cx="180" cy="50" r="4" fill="#ef4444"/></svg>
+                        </div>
+                        <h4 style="color: var(--success);">03. Hipermetropía</h4>
+                        <p>Imágenes borrosas de cerca. La luz se enfoca por detrás de la retina.</p>
+                    </div>
+                    <div class="glossary-card" style="border-color: var(--rep-cyan);">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="50" rx="60" ry="40" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M 160 50 Q 150 20 140 50 Q 150 80 160 50" fill="#cbd5e1"/><text x="90" y="55" font-size="30" fill="#06b6d4" font-weight="bold">+40</text></svg>
+                        </div>
+                        <h4 style="color: var(--rep-cyan);">04. Presbicia</h4>
+                        <p>Inicia a los 40 años. El cristalino se vuelve rígido, dificultando la lectura de cerca.</p>
+                    </div>
+                    <div class="glossary-card" style="border-color: var(--rep-magenta);">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><rect x="60" y="30" width="80" height="50" rx="5" fill="none" stroke="#94a3b8" stroke-width="4"/><line x1="90" y1="80" x2="110" y2="80" stroke="#94a3b8" stroke-width="4"/><line x1="70" y1="90" x2="130" y2="90" stroke="#94a3b8" stroke-width="4"/><path d="M 100 45 L 90 65 L 110 55 Z" fill="#ec4899"/></svg>
+                        </div>
+                        <h4 style="color: var(--rep-magenta);">05. Fatiga Ocular</h4>
+                        <p>Provocada por uso de pantallas. El ojo pierde lubricación. Se corrige con filtros.</p>
+                    </div>
+                    <div class="glossary-card" style="border-color: var(--primary); background: #f1f5f9;">
+                        <div class="glossary-img-container">
+                            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="50" rx="60" ry="40" fill="none" stroke="#94a3b8" stroke-width="4"/><path d="M 160 50 Q 150 20 140 50 Q 150 80 160 50" fill="#3b82f6"/><line x1="20" y1="20" x2="160" y2="50" stroke="#93c5fd" stroke-width="2"/><line x1="20" y1="80" x2="160" y2="50" stroke="#93c5fd" stroke-width="2"/><circle cx="160" cy="50" r="4" fill="#22c55e"/></svg>
+                        </div>
+                        <h4 style="color: var(--primary);">06. Ojo Emétrope</h4>
+                        <p>Ofrece buena visión y enfoque natural en la retina. No precisa lentes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-page bg-pattern">
+                <div class="report-header-inner">
+                    <div><h3 style="margin:0; color: var(--primary); font-size: 1.2rem;">Digital Core</h3><p style="margin:0; color: var(--text-muted); font-size: 0.9rem;">Salud Visual B2B</p></div>
+                    <div><p style="margin:0; color: var(--rep-cyan); font-weight: 600;">Sección 03</p></div>
+                </div>
+                
+                <h1 class="page-title" style="border-color: var(--rep-cyan);">Resultados y Diagnósticos</h1>
+                <p style="font-size: 1.15rem; color: #334155; margin-bottom: 30px;">De los pacientes evaluados en la jornada, se detectó la siguiente distribución de condiciones visuales en la plantilla laboral:</p>
+                
+                <div style="height: 380px; width: 100%; margin: 0 auto 30px; display: flex; justify-content: center; position: relative;">
+                    <canvas id="barChartDiagnosticos"></canvas>
+                </div>
+
+                <div class="kpi-grid" id="diagnostics-summary"></div>
+            </div>
+
+            <div class="report-page bg-pattern">
+                <div class="report-header-inner">
+                    <div><h3 style="margin:0; color: var(--primary); font-size: 1.2rem;">Digital Core</h3><p style="margin:0; color: var(--text-muted); font-size: 0.9rem;">Salud Visual B2B</p></div>
+                    <div><p style="margin:0; color: var(--rep-yellow); font-weight: 600;">Sección 04</p></div>
+                </div>
+                
+                <h1 class="page-title" style="border-color: var(--rep-yellow);">Impacto en la Productividad</h1>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 30px;">
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="doughnutChartVentas"></canvas>
+                    </div>
+                    <div>
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--text-muted); font-size: 1rem; text-transform: uppercase;">Total que requiere lentes</h4>
+                            <p id="rep-req-lentes" style="margin: 0; font-size: 2.5rem; font-weight: 800; color: var(--primary);">0</p>
+                        </div>
+                        <div style="margin-bottom: 20px; border-left: 4px solid var(--success); padding-left: 15px;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--success); font-size: 1.1rem;">Personal Protegido (Adquirió)</h4>
+                            <p id="rep-compraron" style="margin: 0; font-size: 2rem; font-weight: 800; color: var(--success);">0</p>
+                        </div>
+                        <div style="border-left: 4px solid var(--danger); padding-left: 15px;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--danger); font-size: 1.1rem;">Riesgo Operativo (Pendientes)</h4>
+                            <p id="rep-pendientes" style="margin: 0; font-size: 2rem; font-weight: 800; color: var(--danger);">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #fff5f5; padding: 25px; border-radius: 16px; border: 1px solid #fecaca;">
+                    <h3 style="color: var(--danger); margin-top: 0; font-size: 1.3rem;">⚠ Lista de Personal Vulnerable</h3>
+                    <p style="font-size: 1rem; color: #7f1d1d; margin-bottom: 15px;">Los siguientes colaboradores <strong>fueron diagnosticados con deficiencia visual pero no adquirieron protección correctiva</strong>:</p>
+                    <ul id="rep-risk-list" style="color: #991b1b; font-size: 1rem; line-height: 1.6; max-height: 300px; overflow-y: auto; padding-left: 20px;">
+                    </ul>
+                </div>
+            </div>
+
+            <div class="report-page bg-pattern">
+                <div class="report-header-inner">
+                    <div><h3 style="margin:0; color: var(--primary); font-size: 1.2rem;">Digital Core</h3><p style="margin:0; color: var(--text-muted); font-size: 0.9rem;">Salud Visual B2B</p></div>
+                    <div><p style="margin:0; color: var(--primary); font-weight: 600;">Anexo A</p></div>
+                </div>
+                
+                <h1 class="page-title" style="border-color: var(--primary);">Registro General de Evaluados</h1>
+                <p style="font-size: 1rem; color: #334155; margin-bottom: 20px;">Concentrado oficial de todos los colaboradores que participaron en la jornada de salud visual.</p>
+                
+                <div class="table-container" style="box-shadow: none; border: none;">
+                    <table class="data-table compact-table">
+                        <thead style="background: var(--primary); color: white;">
+                            <tr>
+                                <th style="color: white; border: none;">#</th>
+                                <th style="color: white; border: none;">ID / Nómina</th>
+                                <th style="color: white; border: none;">Nombre Completo</th>
+                                <th style="color: white; border: none;">Diagnóstico Clínico</th>
+                                <th style="color: white; border: none;">Estatus de Lentes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rep-general-table">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="text-align: center; margin-top: 60px; padding-top: 30px; border-top: 2px dashed var(--border);">
+                    <h2 style="color: var(--primary); margin-bottom: 5px;">Agradecemos su preferencia</h2>
+                    <p style="color: var(--text-muted); font-size: 1rem; margin: 0;">Digital Core se pone a sus órdenes para ofrecer revisiones preventivas a su personal.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
